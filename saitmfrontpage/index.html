@@ -1,0 +1,3251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St Andrews Assignment Generator</title>
+
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: #eef0f3;
+            color: #111;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Creator credit — website only; hidden in print */
+        .creator-bar {
+            position: relative;
+            width: min(1500px, 96vw);
+            margin: 18px auto 0;
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid rgba(49, 91, 155, .16);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .88);
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, .07),
+                inset 0 1px 0 rgba(255, 255, 255, .9);
+            backdrop-filter: blur(12px);
+        }
+
+        .creator-bar::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -35%;
+            width: 30%;
+            height: 100%;
+            background: linear-gradient(105deg,
+                    transparent,
+                    rgba(255, 255, 255, .95),
+                    transparent);
+            transform: skewX(-20deg);
+            animation: creatorShine 3.2s ease-in-out infinite;
+        }
+
+        .creator-bar::after {
+            content: "";
+            position: absolute;
+            left: 12%;
+            right: 12%;
+            bottom: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg,
+                    transparent,
+                    #315b9b,
+                    #7d5cff,
+                    #315b9b,
+                    transparent);
+            background-size: 200% 100%;
+            animation: creatorGlow 3s linear infinite;
+            box-shadow: 0 0 12px rgba(49, 91, 155, .35);
+        }
+
+        .creator-brand {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .creator-brand .crafted {
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: .04em;
+            color: #555;
+        }
+
+        .creator-brand strong {
+            display: inline-block;
+            margin-left: 4px;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: .12em;
+            color: transparent;
+            background: linear-gradient(90deg,
+                    #111 0%,
+                    #315b9b 35%,
+                    #7357d9 55%,
+                    #111 75%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: nameShimmer 3.5s ease-in-out infinite;
+            text-shadow: 0 0 18px rgba(49, 91, 155, .10);
+        }
+
+        .creator-dot {
+            position: relative;
+            width: 11px;
+            height: 11px;
+            flex: 0 0 11px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #315b9b, #7357d9);
+            box-shadow:
+                0 0 0 5px rgba(49, 91, 155, .08),
+                0 0 16px rgba(49, 91, 155, .45);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+
+        .creator-dot::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border: 1px solid rgba(49, 91, 155, .25);
+            border-radius: 50%;
+            animation: dotRing 2s ease-out infinite;
+        }
+
+        @keyframes creatorShine {
+            0% {
+                left: -35%;
+                opacity: 0
+            }
+
+            15% {
+                opacity: 1
+            }
+
+            45% {
+                left: 110%;
+                opacity: 0
+            }
+
+            100% {
+                left: 110%;
+                opacity: 0
+            }
+        }
+
+        @keyframes creatorGlow {
+            0% {
+                background-position: 0% 50%
+            }
+
+            100% {
+                background-position: 200% 50%
+            }
+        }
+
+        @keyframes nameShimmer {
+
+            0%,
+            100% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+        }
+
+        @keyframes dotPulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.18)
+            }
+        }
+
+        @keyframes dotRing {
+            0% {
+                transform: scale(.7);
+                opacity: .8
+            }
+
+            100% {
+                transform: scale(1.8);
+                opacity: 0
+            }
+        }
+
+        @media(max-width:1050px) {
+            .creator-bar {
+                width: calc(100% - 36px);
+            }
+
+            .creator-brand .crafted {
+                font-size: 15px;
+            }
+
+            .creator-brand strong {
+                font-size: 17px;
+            }
+        }
+
+        .app {
+            width: min(1700px, 96vw);
+            margin: 24px auto;
+            display: grid;
+            grid-template-columns: 360px 1fr 300px;
+            gap: 22px;
+            align-items: start;
+        }
+
+        /* ---------- INPUT PANEL ---------- */
+
+        .form-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .08);
+        }
+
+        .form-card h1 {
+            margin: 0 0 5px;
+            font-size: 21px;
+        }
+
+        .desc {
+            margin: 0 0 20px;
+            color: #777;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .section-title {
+            margin: 18px 0 9px;
+            color: #777;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        .field {
+            margin-bottom: 11px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .field input {
+            display: block;
+            width: 100%;
+            height: 40px;
+            padding: 0 11px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            background: #fff;
+            color: #111;
+            font: 14px Arial, sans-serif;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #315b9b;
+            box-shadow: 0 0 0 3px rgba(49, 91, 155, .10);
+        }
+
+        .field select {
+            display: block;
+            width: 100%;
+            height: 40px;
+            padding: 0 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #fff;
+            color: #111;
+            font: 14px Arial, sans-serif;
+            outline: none;
+        }
+
+        .format-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: end;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .check-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .check-label input {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            accent-color: #315b9b;
+        }
+
+        .size-control {
+            min-width: 0;
+        }
+
+        .size-control label {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            color: #777;
+        }
+
+        .size-control input[type="range"] {
+            width: 100%;
+            height: 20px;
+            accent-color: #315b9b;
+        }
+
+        #formatSizeValue {
+            display: block;
+            text-align: center;
+            margin-top: -2px;
+            font: 10px Arial, sans-serif;
+            color: #777;
+        }
+
+        .reset-format {
+            height: 36px;
+            padding: 0 9px;
+            background: #f1f1f1;
+            border: 1px solid #ddd;
+            color: #333;
+            font-size: 10px;
+        }
+
+        .format-note {
+            color: #777;
+            font: 10px/1.4 Arial, sans-serif;
+            margin: 4px 0 12px;
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 17px;
+        }
+
+        button {
+            height: 43px;
+            border: 0;
+            border-radius: 9px;
+            cursor: pointer;
+            font: bold 12px Arial, sans-serif;
+        }
+
+        .generate {
+            background: #111;
+            color: #fff;
+        }
+
+        .clear {
+            background: #e9eaec;
+            color: #111;
+        }
+
+        .print {
+            width: 100%;
+            margin-top: 8px;
+            background: #315b9b;
+            color: #fff;
+        }
+
+        .status {
+            height: 20px;
+            padding-top: 5px;
+            text-align: center;
+            color: #315b9b;
+            font: 11px Arial, sans-serif;
+        }
+
+        .download-title {
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: #777;
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 6px;
+        }
+
+        .download-btn {
+            height: 36px;
+            background: #f3f5f8;
+            color: #222;
+            border: 1px solid #d9dce1;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            transition: .15s ease;
+        }
+
+        .download-btn:hover {
+            background: #e9edf4;
+            border-color: #315b9b;
+            color: #315b9b;
+            transform: translateY(-1px);
+        }
+
+        .download-note {
+            margin-top: 6px;
+            color: #888;
+            font: 9px/1.4 Arial, sans-serif;
+            text-align: center;
+        }
+
+        .tip {
+            margin-top: 12px;
+            color: #777;
+            font: 11px/1.5 Arial, sans-serif;
+        }
+
+        /* ---------- A4 PAGE ---------- */
+
+        .preview-wrap {
+            display: flex;
+            justify-content: center;
+            padding-bottom: 40px;
+        }
+
+        .page {
+            position: relative;
+            width: 210mm;
+            height: 297mm;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 20px 65px rgba(0, 0, 0, .18);
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        .page-border {
+            position: absolute;
+            top: 19mm;
+            right: 14mm;
+            bottom: 26mm;
+            left: 14mm;
+            border: .65mm solid #222;
+        }
+
+        .page-inner {
+            position: absolute;
+            top: 19mm;
+            right: 14mm;
+            bottom: 26mm;
+            left: 14mm;
+        }
+
+        /* Institution heading */
+        .institution {
+            position: absolute;
+            top: 12mm;
+            left: 10mm;
+            right: 10mm;
+            text-align: center;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 7.55mm;
+            font-weight: 700;
+            line-height: 1.16;
+        }
+
+        /* Logo — deliberately larger, but with its own fixed area */
+        .logo {
+            position: absolute;
+            top: 43mm;
+            left: 50%;
+            width: 39mm;
+            height: 39mm;
+            transform: translateX(-50%);
+            object-fit: contain;
+        }
+
+        /* Blue middle section */
+        .next-line-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: -6px 0 14px;
+        }
+
+        .next-line-option input[type="text"] {
+            flex: 1;
+        }
+
+        .next-line-option input[type="text"]:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .next-line-option input[type="text"]:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .custom-line-box {
+            border: 1px solid #e1e1e1;
+            border-radius: 10px;
+            padding: 11px;
+            background: #fafafa;
+            margin: 4px 0 14px;
+        }
+
+        .custom-line-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .custom-line-grid .full {
+            grid-column: 1/-1
+        }
+
+        .custom-line-box .small-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            margin: 0 0 4px;
+            color: #666;
+        }
+
+        .custom-line-box input,
+        .custom-line-box select,
+        .custom-line-box textarea {
+            width: 100%;
+            min-height: 36px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            padding: 9px;
+            background: #fff;
+            font: 13px/1.45 Arial, sans-serif;
+            box-sizing: border-box;
+        }
+        .custom-line-box textarea {
+            min-height: 64px;
+            resize: vertical;
+            white-space: pre-wrap;
+        }
+
+        .custom-line-box input[type="range"] {
+            height: auto;
+            padding: 0
+        }
+
+        .custom-line-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px
+        }
+
+        .custom-preview-line,
+        .custom-floating-line {
+            color: #315b9b;
+            font-size: 7mm;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 1.2mm;
+            line-height: 1.2;
+        }
+
+        .custom-preview-line,
+        .custom-floating-line {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+        .custom-floating-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            text-align: center;
+        }
+
+        .assignment {
+            position: absolute;
+            top: 84mm;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #315b9b;
+            font-size: 7mm;
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-thickness: .35mm;
+            text-underline-offset: 1.2mm;
+        }
+
+        .semester {
+            position: absolute;
+            top: 96.5mm;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #315b9b;
+            font-size: 7mm;
+            font-weight: 700;
+        }
+
+        .session {
+            position: absolute;
+            top: 111mm;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #315b9b;
+            font-size: 7mm;
+            font-weight: 700;
+        }
+
+        .course {
+            position: absolute;
+            top: 124.5mm;
+            left: 8mm;
+            right: 8mm;
+            text-align: center;
+            color: #315b9b;
+            font-size: 6.05mm;
+            font-weight: 700;
+            line-height: 1.22;
+        }
+
+        .course-code {
+            font-size: 5.25mm;
+        }
+
+        .format-text {
+            font-size: var(--custom-size, 100%);
+            font-weight: var(--custom-weight, inherit);
+        }
+
+        /* Submission section — fixed two-column layout */
+        .submission-grid {
+            position: absolute;
+            top: 151.5mm;
+            left: 9mm;
+            right: 9mm;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 25mm;
+            align-items: start;
+        }
+
+        .submission-column {
+            min-width: 0;
+        }
+
+        .heading {
+            display: inline-block;
+            margin-bottom: 5.5mm;
+            font-size: 5mm;
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-thickness: .25mm;
+            text-underline-offset: 1mm;
+        }
+
+        .detail {
+            font-size: 4.35mm;
+            line-height: 1.95;
+            white-space: nowrap;
+        }
+
+        /* ONLY ONE signature line */
+        .sign-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 3mm;
+            margin-top: 6mm;
+            width: 65mm;
+            font-size: 4.35mm;
+            line-height: 1;
+        }
+
+        .sign-label {
+            white-space: nowrap;
+        }
+
+        .sign-line {
+            display: block;
+            width: 42mm;
+            height: 6mm;
+            border-bottom: .35mm solid #111;
+        }
+
+        /* ---------- SAVED DETAILS PANEL (right side) ---------- */
+
+        .saved-card {
+            position: sticky;
+            top: 16px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .08);
+        }
+
+        .saved-card h2 {
+            margin: 0 0 5px;
+            font-size: 18px;
+        }
+
+        .saved-group {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #eee;
+        }
+
+        .saved-group:first-of-type {
+            border-top: 0;
+            padding-top: 0;
+        }
+
+        .saved-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .saved-head .section-title {
+            margin: 0;
+        }
+
+        .save-btn {
+            height: 28px;
+            padding: 0 10px;
+            border: 1px solid #315b9b;
+            border-radius: 7px;
+            background: #315b9b;
+            color: #fff;
+            font: bold 11px Arial, sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .save-btn:hover {
+            background: #26487c;
+        }
+
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .saved-item {
+            display: flex;
+            align-items: stretch;
+            border: 1px solid #d9dce1;
+            border-radius: 9px;
+            background: #f7f8fa;
+            overflow: hidden;
+            transition: .15s ease;
+        }
+
+        .saved-item:hover {
+            border-color: #315b9b;
+            background: #eef2f9;
+        }
+
+        .saved-item.active {
+            border-color: #315b9b;
+            background: #e6edf8;
+            box-shadow: 0 0 0 2px rgba(49, 91, 155, .15);
+        }
+
+        .saved-use {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            color: #111;
+            font: 12px/1.35 Arial, sans-serif;
+        }
+
+        .saved-use strong {
+            display: block;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .saved-use span {
+            display: block;
+            color: #666;
+            font-size: 11px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .saved-del {
+            width: 32px;
+            border: 0;
+            border-left: 1px solid #e1e3e7;
+            background: transparent;
+            color: #999;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .saved-del:hover {
+            background: #fdecec;
+            color: #c0392b;
+        }
+
+        .saved-empty {
+            padding: 9px 10px;
+            border: 1px dashed #d4d7dc;
+            border-radius: 9px;
+            color: #999;
+            font: 11px/1.45 Arial, sans-serif;
+        }
+
+        .saved-note {
+            margin-top: 16px;
+            color: #888;
+            font: 10px/1.5 Arial, sans-serif;
+        }
+
+        /* Shrink the on-screen preview so the right-side panel fits (screen only) */
+        @media(max-width:1600px) and (min-width:1401px) {
+            .app > .preview-wrap .page {
+                zoom: .8;
+            }
+        }
+
+        @media(max-width:1400px) and (min-width:1301px) {
+            .app > .preview-wrap .page {
+                zoom: .68;
+            }
+        }
+
+        @media(max-width:1300px) {
+            .app {
+                grid-template-columns: 340px 1fr;
+            }
+
+            .saved-card {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                position: static;
+                max-height: none;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                column-gap: 20px;
+            }
+
+            .saved-card > h2,
+            .saved-card > .desc,
+            .saved-card > .saved-note {
+                grid-column: 1 / -1;
+            }
+
+            .saved-group,
+            .saved-group:first-of-type {
+                margin-top: 0;
+                padding-top: 0;
+                border-top: 0;
+            }
+        }
+
+        @media(max-width:700px) {
+            .saved-card {
+                grid-template-columns: 1fr;
+            }
+
+            .saved-group {
+                margin-top: 14px !important;
+            }
+        }
+
+        /* Responsive */
+        @media(max-width:1050px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-wrap {
+                justify-content: flex-start;
+                overflow: auto;
+            }
+        }
+
+        /* Print */
+        @media print {
+            .creator-bar {
+                display: none !important;
+            }
+
+            /* Hide anything injected outside the app (e.g. the "Powered by Netlify" badge) */
+            body > *:not(.app),
+            html > *:not(head):not(body),
+            [class*="netlify" i],
+            [id*="netlify" i] {
+                display: none !important;
+                visibility: hidden !important;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            html,
+            body {
+                width: 210mm;
+                height: 297mm;
+                background: #fff;
+            }
+
+            .app {
+                display: block;
+                width: auto;
+                margin: 0;
+                padding: 0;
+            }
+
+            .form-card,
+            .saved-card {
+                display: none !important;
+            }
+
+            .app > .preview-wrap .page {
+                zoom: 1 !important;
+            }
+
+            .preview-wrap {
+                display: block;
+                padding: 0;
+            }
+
+            .page {
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+        /* ---------- ADMIN DELETE MODAL ---------- */
+        .admin-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(12, 20, 34, .58);
+            backdrop-filter: blur(7px);
+        }
+        .admin-modal.open { display: flex; }
+        .admin-dialog {
+            width: min(420px, 100%);
+            padding: 28px;
+            border: 1px solid rgba(255,255,255,.7);
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 24px 80px rgba(0,0,0,.25);
+            animation: adminModalIn .2s ease-out;
+        }
+        @keyframes adminModalIn {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .admin-modal-icon {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 17px;
+            border-radius: 14px;
+            background: #fff2e8;
+            color: #c66a24;
+            font-size: 23px;
+        }
+        .admin-dialog h3 {
+            margin: 0 0 8px;
+            color: #172033;
+            font-size: 21px;
+            letter-spacing: -.35px;
+        }
+        .admin-dialog p {
+            margin: 0 0 18px;
+            color: #687386;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        .admin-record-name {
+            margin: -5px 0 17px;
+            padding: 10px 12px;
+            overflow-wrap: anywhere;
+            border: 1px solid #e8edf4;
+            border-radius: 10px;
+            background: #f7f9fc;
+            color: #34445d;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .admin-pin-label {
+            display: block;
+            margin-bottom: 7px;
+            color: #303b4d;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .admin-pin-wrap { position: relative; }
+        .admin-pin-input {
+            width: 100%;
+            height: 46px;
+            padding: 0 72px 0 13px;
+            border: 1px solid #d6dce6;
+            border-radius: 10px;
+            outline: none;
+            color: #172033;
+            font: 15px Arial, sans-serif;
+            letter-spacing: .12em;
+        }
+        .admin-pin-input:focus {
+            border-color: #315b9b;
+            box-shadow: 0 0 0 3px rgba(49,91,155,.12);
+        }
+        .admin-pin-toggle {
+            position: absolute;
+            top: 5px;
+            right: 6px;
+            width: 58px;
+            height: 36px;
+            border-radius: 7px;
+            background: #f0f3f8;
+            color: #526078;
+            font-size: 11px;
+        }
+        .admin-pin-error {
+            min-height: 18px;
+            margin-top: 7px;
+            color: #c0392b;
+            font-size: 11px;
+        }
+        .admin-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 15px;
+        }
+        .admin-modal-actions button {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+        .admin-cancel { background: #eef1f5; color: #344054; }
+        .admin-confirm { background: #b83232; color: #fff; }
+        .admin-confirm:hover { background: #982727; }
+        @media(max-width:480px) {
+            .admin-dialog { padding: 23px; }
+            .admin-dialog h3 { font-size: 19px; }
+        }
+
+        .requested-delete-panel {
+            grid-column: 1 / -1;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #e7eaf0;
+        }
+        .requested-delete-heading {
+            display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+            margin-bottom:12px;
+        }
+        .requested-delete-heading h3 { margin:0 0 5px; font-size:15px; color:#172033; }
+        .requested-delete-heading p { margin:0; color:#7a8494; font-size:11px; line-height:1.45; }
+        .request-count {
+            min-width:25px; height:25px; padding:0 7px; display:grid; place-items:center;
+            border-radius:999px; background:#fff1e8; color:#b65d22; font-size:11px; font-weight:800;
+        }
+        .delete-requests-list { display:flex; flex-direction:column; gap:9px; }
+        .delete-request-item {
+            padding:11px; border:1px solid #e4e8ef; border-radius:11px; background:#fbfcfe;
+        }
+        .delete-request-title { color:#253249; font-size:12px; font-weight:800; }
+        .delete-request-meta { margin-top:4px; color:#7b8493; font-size:10px; }
+        .delete-request-actions { display:flex; gap:7px; margin-top:10px; }
+        .delete-request-actions button { height:33px; padding:0 10px; border-radius:7px; font-size:10px; }
+        .request-approve { background:#b83232; color:#fff; }
+        .request-reject { background:#eaf0f8; color:#315b9b; }
+        .admin-choice-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:16px; }
+        .admin-choice-actions button { min-height:46px; height:auto; padding:10px; border-radius:10px; font-size:12px; line-height:1.35; }
+        .admin-choice-pin { background:#172033; color:#fff; }
+        .admin-choice-request { background:#eaf0f8; color:#315b9b; }
+        .admin-pin-area { margin-top:15px; }
+        .admin-modal-actions { margin-top:12px; }
+
+        /* ---------- PREMIUM MOBILE EXPERIENCE ---------- */
+        @media (max-width: 700px) {
+            html {
+                -webkit-text-size-adjust: 100%;
+                scroll-behavior: smooth;
+            }
+
+            body {
+                background: #f3f5f9;
+                color: #172033;
+                overflow-x: hidden;
+            }
+
+            .creator-bar {
+                width: calc(100% - 24px);
+                margin: 12px auto 0;
+                min-height: 54px;
+                padding: 12px 14px;
+                border-radius: 15px;
+                box-shadow: 0 7px 22px rgba(24, 42, 72, .07);
+            }
+
+            .creator-brand {
+                gap: 9px;
+            }
+
+            .creator-brand .crafted {
+                font-size: 12px;
+                letter-spacing: .01em;
+            }
+
+            .creator-brand strong {
+                margin-left: 2px;
+                font-size: 14px;
+                letter-spacing: .08em;
+            }
+
+            .creator-dot {
+                width: 8px;
+                height: 8px;
+                flex-basis: 8px;
+            }
+
+            .app {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 16px;
+                width: 100%;
+                margin: 16px auto 28px;
+                padding: 0 12px;
+            }
+
+            .form-card,
+            .saved-card {
+                width: 100%;
+                min-width: 0;
+                border: 1px solid #e7ebf2;
+                border-radius: 20px;
+                background: #fff;
+                box-shadow: 0 8px 28px rgba(23, 39, 65, .07);
+            }
+
+            .form-card {
+                order: 1;
+                padding: 20px 16px;
+            }
+
+            .form-card h1 {
+                margin-bottom: 7px;
+                color: #172033;
+                font-size: 22px;
+                line-height: 1.2;
+                letter-spacing: -.55px;
+            }
+
+            .desc {
+                margin-bottom: 22px;
+                color: #778196;
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            .section-title {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                margin: 23px 0 12px;
+                color: #315b9b;
+                font-size: 10px;
+                letter-spacing: .14em;
+            }
+
+            .section-title::after {
+                content: "";
+                flex: 1;
+                height: 1px;
+                background: #e9edf4;
+            }
+
+            .field {
+                min-width: 0;
+                margin-bottom: 13px;
+            }
+
+            .field label,
+            .custom-line-box .small-label {
+                margin-bottom: 7px;
+                color: #596579;
+                font-size: 10px;
+                letter-spacing: .035em;
+            }
+
+            .field input,
+            .field select,
+            .custom-line-box input:not([type="range"]),
+            .custom-line-box select,
+            .custom-line-box textarea {
+                min-width: 0;
+                min-height: 47px;
+                height: auto;
+                padding: 11px 12px;
+                border: 1px solid #dce2ec;
+                border-radius: 11px;
+                background: #fbfcfe;
+                color: #172033;
+                font: 15px/1.4 Arial, sans-serif;
+                box-shadow: inset 0 1px 2px rgba(20, 35, 60, .025);
+            }
+
+            .field input:focus,
+            .field select:focus,
+            .custom-line-box input:focus,
+            .custom-line-box select:focus,
+            .custom-line-box textarea:focus {
+                border-color: #547bb5;
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(49, 91, 155, .10);
+            }
+
+            .two {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .next-line-option {
+                align-items: stretch;
+                gap: 8px;
+                margin: 2px 0 12px;
+            }
+
+            .check-label {
+                min-height: 43px;
+                height: auto;
+                padding: 9px 10px;
+                border-color: #e1e6ef;
+                border-radius: 10px;
+                background: #f8faff;
+                color: #46536a;
+                font-size: 11px;
+            }
+
+            .check-label input {
+                width: 17px;
+                height: 17px;
+                flex: 0 0 17px;
+            }
+
+            .next-line-option > input {
+                min-width: 0;
+                height: 43px;
+                padding: 0 10px;
+                border: 1px solid #dce2ec;
+                border-radius: 10px;
+                font-size: 13px;
+            }
+
+            .custom-line-box {
+                padding: 13px;
+                border: 1px solid #e5eaf2;
+                border-radius: 14px;
+                background: #f9faff;
+            }
+
+            .custom-line-grid,
+            .custom-line-options {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .custom-line-box textarea {
+                min-height: 82px;
+            }
+
+            .format-row {
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                gap: 8px;
+            }
+
+            .check-label,
+            .reset-format {
+                font-size: 10px;
+            }
+
+            button {
+                min-height: 45px;
+                height: auto;
+                padding: 10px 12px;
+                border-radius: 11px;
+                font-size: 12px;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .buttons {
+                gap: 9px;
+                margin-top: 20px;
+            }
+
+            .generate {
+                background: linear-gradient(135deg, #172033, #315b9b);
+                box-shadow: 0 6px 15px rgba(49, 91, 155, .20);
+            }
+
+            .clear {
+                border: 1px solid #e2e7ef;
+                background: #f2f4f8;
+                color: #46536a;
+            }
+
+            .print {
+                min-height: 48px;
+                margin-top: 9px;
+                border-radius: 12px;
+                background: linear-gradient(135deg, #315b9b, #4777bd);
+                box-shadow: 0 6px 15px rgba(49, 91, 155, .17);
+            }
+
+            .status {
+                min-height: 22px;
+                height: auto;
+                padding: 8px 2px 0;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+            }
+
+            .download-title {
+                margin-top: 20px;
+                color: #596579;
+                font-size: 10px;
+            }
+
+            .download-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .download-btn {
+                min-height: 43px;
+                border: 1px solid #e1e6ef;
+                border-radius: 10px;
+                background: #f7f9fc;
+                font-size: 11px;
+            }
+
+            .tip,
+            .download-note {
+                font-size: 10px;
+                line-height: 1.55;
+            }
+
+            .preview-wrap {
+                order: 2;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                width: 100%;
+                min-width: 0;
+                padding: 4px 0 10px;
+                overflow: visible;
+            }
+
+            .preview-wrap .page {
+                flex: 0 0 auto;
+                zoom: calc((100vw - 24px) / 793.7);
+                box-shadow: 0 10px 30px rgba(20, 34, 56, .16);
+            }
+
+            .saved-card {
+                order: 3;
+                position: static;
+                display: block;
+                max-height: none;
+                overflow: visible;
+                padding: 19px 16px;
+            }
+
+            .saved-card h2 {
+                color: #172033;
+                font-size: 19px;
+                letter-spacing: -.3px;
+            }
+
+            .saved-group,
+            .saved-group:first-of-type {
+                margin-top: 15px !important;
+                padding-top: 14px;
+                border-top: 1px solid #edf0f5;
+            }
+
+            .saved-head {
+                margin-bottom: 10px;
+            }
+
+            .saved-head .section-title {
+                margin: 0;
+            }
+
+            .save-btn {
+                min-height: 34px;
+                height: 34px;
+                padding: 0 13px;
+                border-radius: 9px;
+                font-size: 11px;
+            }
+
+            .saved-item {
+                min-height: 55px;
+                border-radius: 11px;
+            }
+
+            .saved-use {
+                min-height: 53px;
+                padding: 10px 12px;
+            }
+
+            .saved-del {
+                width: 38px;
+                min-height: 38px;
+                height: 38px;
+                margin: 7px;
+                border-radius: 9px;
+            }
+
+            .requested-delete-panel {
+                margin-top: 18px;
+                padding-top: 17px;
+            }
+
+            .delete-request-actions {
+                flex-wrap: wrap;
+            }
+
+            .delete-request-actions button {
+                flex: 1 1 130px;
+                min-height: 40px;
+                height: auto;
+                white-space: normal;
+            }
+
+            .admin-modal {
+                padding: 14px;
+            }
+
+            .admin-dialog {
+                width: 100%;
+                max-width: 420px;
+                padding: 23px 19px;
+                border-radius: 20px;
+            }
+
+            .admin-choice-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-modal-actions {
+                flex-wrap: wrap;
+            }
+
+            .admin-modal-actions button {
+                flex: 1;
+                min-height: 44px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .app {
+                padding-right: 9px;
+                padding-left: 9px;
+            }
+
+            .form-card,
+            .saved-card {
+                padding-right: 13px;
+                padding-left: 13px;
+            }
+
+            .two {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .creator-brand .crafted {
+                font-size: 11px;
+            }
+
+            .creator-brand strong {
+                font-size: 13px;
+            }
+
+            .format-row {
+                grid-template-columns: 1fr;
+                align-items: center;
+            }
+
+            .reset-format {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .creator-bar::before,
+            .creator-bar::after,
+            .creator-dot,
+            .creator-dot::after,
+            .creator-brand strong {
+                animation: none !important;
+            }
+
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+
+        .preview-zoom-controls { display:none; }
+
+        @media (max-width: 700px) {
+            .saved-card { order: 0 !important; }
+            .form-card { order: 1 !important; }
+            .preview-wrap {
+                order: 2 !important;
+                display: block;
+                overflow: auto;
+                max-width: 100%;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: contain;
+                touch-action: pan-x pan-y;
+            }
+            .preview-zoom-controls {
+                position: sticky;
+                left: 0;
+                z-index: 5;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                margin: 0 0 12px;
+                padding: 9px 10px;
+                border: 1px solid #e3e9f2;
+                border-radius: 13px;
+                background: rgba(255,255,255,.96);
+                box-shadow: 0 4px 14px rgba(23,39,65,.06);
+            }
+            .preview-zoom-controls button {
+                flex: 0 0 38px;
+                width: 38px;
+                min-height: 36px;
+                height: 36px;
+                padding: 0;
+                border: 1px solid #e2e7ef;
+                border-radius: 9px;
+                background: #f5f7fb;
+                color: #315b9b;
+                font-size: 19px;
+                line-height: 1;
+            }
+            .preview-zoom-controls #previewZoomFit {
+                flex-basis: 44px;
+                width: 44px;
+                font-size: 11px;
+                font-weight: 800;
+            }
+            .preview-zoom-controls input[type="range"] {
+                flex: 1;
+                min-width: 35px;
+                accent-color: #315b9b;
+            }
+            #previewZoomLabel {
+                flex: 0 0 38px;
+                color: #68758a;
+                text-align: right;
+                font: 10px Arial, sans-serif;
+                white-space: nowrap;
+            }
+            .preview-wrap .page {
+                margin: 0 auto 12px;
+                transform: none;
+                transform-origin: top center;
+                box-shadow: 0 10px 30px rgba(20,34,56,.16);
+            }
+        }
+
+
+        .field-with-save { display:flex; align-items:stretch; gap:8px; min-width:0; }
+        .field-with-save > input { flex:1 1 auto; min-width:0; }
+        .inline-save-btn { flex:0 0 auto; min-width:70px; height:42px; align-self:stretch; border-radius:9px; box-shadow:0 3px 9px rgba(49,91,155,.12); }
+        .inline-save-btn[hidden] { display:none !important; }
+        @media(max-width:700px) {
+            .field-with-save { gap:7px; }
+            .inline-save-btn { min-width:64px; min-height:45px; height:auto; padding:8px 10px; font-size:11px; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+
+    <div class="creator-bar">
+        <div class="creator-brand">
+            <span class="creator-dot"></span>
+            <span class="crafted">Crafted by <strong>MOHIT SINGH</strong></span>
+        </div>
+    </div>
+
+    <div class="admin-modal" id="adminDeleteModal" aria-hidden="true">
+        <form class="admin-dialog" id="adminDeleteForm" role="dialog" aria-modal="true" aria-labelledby="adminDeleteTitle">
+            <div class="admin-modal-icon" aria-hidden="true">⌑</div>
+            <h3 id="adminDeleteTitle">Only Admin Can Delete Data</h3>
+            <p>These saved details are shared with everyone. Enter the administrator PIN to permanently delete this record.</p>
+            <div class="admin-record-name" id="adminDeleteRecord"></div>
+            <div class="admin-choice-actions" id="adminDeleteChoices">
+                <button class="admin-choice-pin" id="adminChoosePin" type="button">Enter Admin PIN</button>
+                <button class="admin-choice-request" id="adminChooseRequest" type="button">Request to Delete</button>
+            </div>
+            <div class="admin-pin-area" id="adminPinArea" hidden>
+            <label class="admin-pin-label" for="adminDeletePin">Administrator PIN</label>
+            <div class="admin-pin-wrap">
+                <input class="admin-pin-input" id="adminDeletePin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter admin PIN" required>
+                <button class="admin-pin-toggle" id="adminPinToggle" type="button">Show</button>
+            </div>
+            <div class="admin-pin-error" id="adminPinError" role="alert"></div>
+            <div class="admin-modal-actions">
+                <button class="admin-cancel" id="adminDeleteCancel" type="button">Back</button>
+                <button class="admin-confirm" type="submit">Confirm Delete</button>
+            </div>
+            </div>
+            <div class="admin-modal-actions" id="adminRequestCancelRow">
+                <button class="admin-cancel" id="adminRequestCancel" type="button">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="app">
+
+        <!-- INPUT PANEL -->
+        <section class="form-card">
+
+            <h1>Assignment Front Page</h1>
+            <p class="desc">
+                Fill the boxes below. Your typing stays in the form.
+                Click <b>Generate Front Page</b> when finished.
+            </p>
+
+            <div class="section-title">Assignment</div>
+
+            <div class="two">
+                <div class="field">
+                    <label for="assignmentLabel">ASSIGNMENT TEXT</label>
+                    <input id="assignmentLabel" type="text" value="Assignment :" placeholder="Assignment :">
+                </div>
+
+                <div class="field">
+                    <label for="assignmentNo">ASSIGNMENT NUMBER</label>
+                    <input id="assignmentNo" type="text" value="1" placeholder="Optional">
+                </div>
+            </div>
+
+            <div class="next-line-option">
+                <label class="check-label">
+                    <input type="checkbox" id="assignmentNextLine">
+                    <span>Add next line</span>
+                </label>
+                <input id="assignmentNextText" type="text" placeholder="Enter second line" disabled>
+            </div>
+
+            <div class="section-title">Custom Line</div>
+            <div class="custom-line-box">
+                <label class="check-label">
+                    <input type="checkbox" id="customLineEnabled">
+                    <span>Add custom line</span>
+                </label>
+                <div class="field" style="margin-top:9px">
+                    <label for="customLineText">CUSTOM LINE TEXT</label>
+                    <textarea id="customLineText" rows="2" placeholder="Example: Problem Solving Skill&#10;Press Enter to add another line" disabled></textarea>
+                </div>
+                <div class="custom-line-grid">
+                    <div>
+                        <label class="small-label" for="customLinePosition">PLACE</label>
+                        <select id="customLinePosition" disabled>
+                            <option value="aboveLogo">Above Logo</option>
+                            <option value="belowAssignment">Below Assignment Number</option>
+                            <option value="sideAssignment">Side of Assignment Number</option>
+                            <option value="aboveCourse">Above Course Name</option>
+                            <option value="belowCourse">Below Course Name</option>
+                            <option value="aboveSubmission">Above Submitted To / By</option>
+                            <option value="belowSubmission">Below Submitted To / By</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="small-label" for="customLineAlign">ALIGNMENT</label>
+                        <select id="customLineAlign" disabled>
+                            <option value="center">Center</option>
+                            <option value="left">Left</option>
+                            <option value="right">Right</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="custom-line-options">
+                    <div>
+                        <label class="small-label" for="customLineX">X POSITION <span id="customLineXValue">0
+                                mm</span></label>
+                        <input id="customLineX" type="range" min="-80" max="80" value="0" step="1" disabled>
+                    </div>
+                    <div>
+                        <label class="small-label" for="customLineY">Y POSITION <span id="customLineYValue">0
+                                mm</span></label>
+                        <input id="customLineY" type="range" min="-30" max="30" value="0" step="1" disabled>
+                    </div>
+                </div>
+                <div class="custom-line-options">
+                    <div>
+                        <label class="small-label" for="customLineSize">SIZE <span
+                                id="customLineSizeValue">100%</span></label>
+                        <input id="customLineSize" type="range" min="50" max="150" value="100" step="5" disabled>
+                    </div>
+                    <div style="display:flex;align-items:end;padding-bottom:2px">
+                        <label class="check-label"><input type="checkbox" id="customLineBold"
+                                disabled><span>Bold</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label for="semester">SEMESTER</label>
+                    <input id="semester" type="text" value="3SEM">
+                </div>
+
+                <div class="field">
+                    <label for="session">SESSION</label>
+                    <input id="session" type="text" value="2026-2027">
+                </div>
+            </div>
+
+            <div class="section-title">Course</div>
+
+            <div class="field">
+                <label for="courseName">COURSE NAME</label>
+                <div class="field-with-save">
+                    <input id="courseName" type="text" placeholder="Enter course name">
+                    <button class="save-btn inline-save-btn" type="button" data-save="subjects" hidden>+ Save</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="courseCode">COURSE CODE</label>
+                <input id="courseCode" type="text" placeholder="Enter course code">
+            </div>
+
+            <div class="field">
+                <label for="subjectShort">SUBJECT NAME FOR FILE (e.g. DBMS)</label>
+                <input id="subjectShort" type="text" placeholder="Optional — uses course name if empty">
+            </div>
+
+            <div class="section-title">Submitted To</div>
+
+            <div class="field">
+                <label for="teacherName">NAME</label>
+                <div class="field-with-save">
+                    <input id="teacherName" type="text" placeholder="Teacher name">
+                    <button class="save-btn inline-save-btn" type="button" data-save="teachers" hidden>+ Save</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="professor">ASSISTANT PROFESSOR</label>
+                <input id="professor" type="text" value="Assistant Professor">
+            </div>
+
+            <div class="section-title">Submitted By</div>
+
+            <div class="field">
+                <label for="studentName">NAME</label>
+                <div class="field-with-save">
+                    <input id="studentName" type="text" placeholder="Student name">
+                    <button class="save-btn inline-save-btn" type="button" data-save="students" hidden>+ Save</button>
+                </div>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label for="rollNo">ROLL NO.</label>
+                    <input id="rollNo" type="text" placeholder="Roll number">
+                </div>
+
+                <div class="field">
+                    <label for="semSection">SEM &amp; SECTION</label>
+                    <input id="semSection" type="text" placeholder="3rd &amp; A">
+                </div>
+            </div>
+
+            <div class="section-title">Text Formatting</div>
+
+            <div class="field">
+                <label for="formatTarget">TEXT TO FORMAT</label>
+                <select id="formatTarget">
+                    <option value="assignmentNo">Assignment Number</option>
+                    <option value="semester">Semester</option>
+                    <option value="session">Session</option>
+                    <option value="courseName">Course Name</option>
+                    <option value="courseCode">Course Code</option>
+                    <option value="teacherName">Submitted To — Name</option>
+                    <option value="professor">Assistant Professor</option>
+                    <option value="studentName">Submitted By — Name</option>
+                    <option value="rollNo">Roll No.</option>
+                    <option value="semSection">Sem & Section</option>
+                </select>
+            </div>
+
+            <div class="format-row">
+                <label class="check-label">
+                    <input type="checkbox" id="formatBold">
+                    <span>Bold</span>
+                </label>
+
+                <div class="size-control">
+                    <label for="formatSize">SIZE</label>
+                    <input id="formatSize" type="range" min="50" max="150" value="100" step="5">
+                    <span id="formatSizeValue">100%</span>
+                </div>
+
+                <button class="reset-format" type="button" id="resetFormatBtn">Default</button>
+            </div>
+
+            <div class="format-note">
+                Default = the original page size. Formatting is applied only to the selected text.
+            </div>
+
+            <div class="buttons">
+                <button class="generate" type="button" id="generateBtn">Generate Front Page</button>
+                <button class="clear" type="button" id="clearBtn">Clear</button>
+            </div>
+
+            <div class="status" id="status"></div>
+
+            <button class="print" type="button" id="printBtn">
+                Print / Save PDF
+            </button>
+
+            <div class="download-title">Direct Download</div>
+            <div class="download-grid">
+                <button class="download-btn" type="button" id="downloadPdfBtn">PDF</button>
+                <button class="download-btn" type="button" id="downloadPngBtn">PNG</button>
+                <button class="download-btn" type="button" id="downloadJpgBtn">JPG</button>
+                <button class="download-btn" type="button" id="downloadHtmlBtn">HTML</button>
+            </div>
+            <div class="download-note">
+                File names use: <b>First Name's + Subject + Front Page</b> (e.g. Mohit's DBMS Front Page)
+            </div>
+
+            <p class="tip">
+                Print settings: A4 · Scale 100% · Margins None · Browser headers/footers OFF.
+            </p>
+
+        </section>
+
+
+        <!-- A4 PREVIEW -->
+        <section class="preview-wrap">
+
+            <div class="preview-zoom-controls" aria-label="Front page preview zoom controls">
+                <button type="button" id="previewZoomOut" aria-label="Zoom out">−</button>
+                <input type="range" id="previewZoomRange" min="0.30" max="1.50" step="0.01" value="0.42" aria-label="Preview zoom">
+                <button type="button" id="previewZoomIn" aria-label="Zoom in">+</button>
+                <button type="button" id="previewZoomFit">Fit</button>
+                <span id="previewZoomLabel">Fit</span>
+            </div>
+
+            <div class="page">
+
+                <div class="page-border"></div>
+
+                <div class="page-inner">
+
+                    <div class="institution">
+                        ST. ANDREWS INSTITUTE OF TECHNOLOGY &amp;<br>
+                        MANAGEMENT, GURUGRAM
+                    </div>
+
+                    <img class="logo" src="logo.jpg" alt="St Andrews Institute logo">
+
+                    <div class="assignment" id="assignmentBlock">
+                        <span id="pAssignmentLabel">Assignment :</span><span id="pAssignmentSpace"> </span><span
+                            id="pAssignment" class="format-text">1</span>
+                        <div id="pAssignmentNext" style="display:none; margin-top:2.8mm;"></div>
+                        <div id="pCustomLine" class="custom-preview-line" style="display:none"></div>
+                    </div>
+
+                    <div id="pCustomLineFloating" class="custom-floating-line" style="display:none"></div>
+
+                    <div class="semester">
+                        Semester- <span id="pSemester" class="format-text">3SEM</span>
+                    </div>
+
+                    <div class="session">
+                        Session: <span id="pSession" class="format-text">2026-2027</span>
+                    </div>
+
+                    <div class="course">
+                        COURSE NAME:
+                        <span id="pCourseName" class="format-text">________________</span>
+                        <br>
+                        <span class="course-code">
+                            COURSE CODE:
+                            <span id="pCourseCode" class="format-text">________________</span>
+                        </span>
+                    </div>
+
+
+                    <!-- THIS IS ONE FIXED TWO-COLUMN BLOCK -->
+                    <div class="submission-grid">
+
+                        <div class="submission-column">
+
+                            <div class="heading">Submitted To:</div>
+
+                            <div class="detail">
+                                Name:
+                                <span id="pTeacher" class="format-text">________________</span>
+                            </div>
+
+                            <div class="detail" id="pProfessor">
+                                Assistant Professor
+                            </div>
+
+                            <!-- ONE SIGN ONLY -->
+                            <div class="sign-row">
+                                <span class="sign-label">Sign:</span>
+                                <span class="sign-line"></span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="submission-column">
+
+                            <div class="heading">Submitted by:</div>
+
+                            <div class="detail">
+                                Name:
+                                <span id="pStudent" class="format-text">________________</span>
+                            </div>
+
+                            <div class="detail">
+                                Roll No:
+                                <span id="pRoll" class="format-text">________________</span>
+                            </div>
+
+                            <div class="detail">
+                                Sem &amp; Section:
+                                <span id="pSemSection" class="format-text">________________</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SAVED DETAILS (right side) -->
+        <aside class="saved-card" id="savedCard">
+            <h2>Saved Details</h2>
+            <p class="desc">
+                Save details once and pick them again anytime. Saved on this device only.
+            </p>
+
+            <div class="saved-group">
+                <div class="saved-head">
+                    <div class="section-title">Subjects</div>
+                </div>
+                <div class="saved-list" id="savedSubjects"></div>
+            </div>
+
+            <div class="saved-group">
+                <div class="saved-head">
+                    <div class="section-title">Teachers</div>
+                </div>
+                <div class="saved-list" id="savedTeachers"></div>
+            </div>
+
+            <div class="saved-group">
+                <div class="saved-head">
+                    <div class="section-title">Students</div>
+                </div>
+                <div class="saved-list" id="savedStudents"></div>
+            </div>
+
+            <p class="saved-note">
+                A subject name and its code are saved together, so typing a saved code or name fills in the other one automatically.
+            </p>
+
+            <div class="requested-delete-panel">
+                <div class="requested-delete-heading">
+                    <div>
+                        <h3>Pending Save Approvals</h3>
+                        <p>Approve or reject new shared subjects and teachers. Admin PIN required.</p>
+                    </div>
+                    <span id="saveRequestCount" class="request-count">0</span>
+                </div>
+                <div id="saveRequestsList" class="delete-requests-list">
+                    <div class="saved-empty">No pending save requests.</div>
+                </div>
+            </div>
+
+            <div class="requested-delete-panel">
+                <div class="requested-delete-heading">
+                    <div>
+                        <h3>Requested to Delete</h3>
+                        <p>Review requests from users. Approve deletion or restore the record.</p>
+                    </div>
+                    <span id="deleteRequestCount" class="request-count">0</span>
+                </div>
+                <div id="deleteRequestsList" class="delete-requests-list">
+                    <div class="saved-empty">No deletion requests yet.</div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        (function () {
+
+            // Mobile preview: fit-to-width by default, with slider/buttons and pinch-to-zoom.
+            var previewZoom = 1;
+            var previewFitZoom = 1;
+            var previewPinchStart = 0;
+            var previewPinchScale = 1;
+            var previewWrap = document.querySelector(".preview-wrap");
+            var previewPage = previewWrap ? previewWrap.querySelector(".page") : null;
+            var previewRange = document.getElementById("previewZoomRange");
+            var previewZoomLabel = document.getElementById("previewZoomLabel");
+
+            function setPreviewZoom(value) {
+                if (!previewPage || !previewRange) return;
+                previewZoom = Math.max(0.30, Math.min(1.50, value));
+                previewPage.style.zoom = String(previewZoom);
+                previewRange.value = String(previewZoom);
+                if (previewZoomLabel) previewZoomLabel.textContent = Math.round(previewZoom * 100) + "%";
+            }
+
+            function fitPreviewToScreen() {
+                if (!previewPage || !previewWrap || window.innerWidth > 700) return;
+                previewFitZoom = Math.max(0.30, Math.min(1.0, (previewWrap.clientWidth - 8) / 793.7));
+                setPreviewZoom(previewFitZoom);
+                if (previewZoomLabel) previewZoomLabel.textContent = "Fit";
+            }
+
+            if (previewPage && previewWrap && previewRange) {
+                document.getElementById("previewZoomOut").addEventListener("click", function () { setPreviewZoom(previewZoom - 0.10); });
+                document.getElementById("previewZoomIn").addEventListener("click", function () { setPreviewZoom(previewZoom + 0.10); });
+                document.getElementById("previewZoomFit").addEventListener("click", fitPreviewToScreen);
+                previewRange.addEventListener("input", function () { setPreviewZoom(Number(this.value)); });
+                previewWrap.addEventListener("touchstart", function (event) {
+                    if (event.touches.length === 2) {
+                        var dx = event.touches[0].clientX - event.touches[1].clientX;
+                        var dy = event.touches[0].clientY - event.touches[1].clientY;
+                        previewPinchStart = Math.hypot(dx, dy);
+                        previewPinchScale = previewZoom;
+                    }
+                }, { passive: true });
+                previewWrap.addEventListener("touchmove", function (event) {
+                    if (event.touches.length === 2 && previewPinchStart > 0) {
+                        event.preventDefault();
+                        var dx = event.touches[0].clientX - event.touches[1].clientX;
+                        var dy = event.touches[0].clientY - event.touches[1].clientY;
+                        setPreviewZoom(previewPinchScale * (Math.hypot(dx, dy) / previewPinchStart));
+                    }
+                }, { passive: false });
+                previewWrap.addEventListener("touchend", function (event) {
+                    if (event.touches.length < 2) previewPinchStart = 0;
+                }, { passive: true });
+                window.addEventListener("resize", fitPreviewToScreen);
+                fitPreviewToScreen();
+            }
+
+            function getRaw(id) {
+                var el = document.getElementById(id);
+                return el ? el.value.trim() : "";
+            }
+
+            function getValue(id, fallback) {
+                var value = getRaw(id);
+                return value || fallback;
+            }
+
+
+            var defaultFormats = {
+                assignmentNo: { bold: false, scale: 1.00 },
+                semester: { bold: false, scale: 1.00 },
+                session: { bold: false, scale: 1.00 },
+                courseName: { bold: false, scale: 1.00 },
+                courseCode: { bold: false, scale: 1.00 },
+                teacherName: { bold: false, scale: 1.00 },
+                professor: { bold: false, scale: 1.00 },
+                studentName: { bold: false, scale: 1.00 },
+                rollNo: { bold: false, scale: 1.00 },
+                semSection: { bold: false, scale: 1.00 }
+            };
+
+            var formats = JSON.parse(JSON.stringify(defaultFormats));
+
+            var targetToOutput = {
+                assignmentNo: "pAssignment",
+                semester: "pSemester",
+                session: "pSession",
+                courseName: "pCourseName",
+                courseCode: "pCourseCode",
+                teacherName: "pTeacher",
+                professor: "pProfessor",
+                studentName: "pStudent",
+                rollNo: "pRoll",
+                semSection: "pSemSection"
+            };
+
+            function applyFormat() {
+                var target = document.getElementById("formatTarget").value;
+                var outputId = targetToOutput[target];
+                var output = document.getElementById(outputId);
+                var f = formats[target];
+
+                output.style.fontWeight = f.bold ? "700" : "";
+                output.style.fontSize = (f.scale * 100) + "%";
+
+                document.getElementById("formatBold").checked = f.bold;
+                document.getElementById("formatSize").value = Math.round(f.scale * 100);
+                document.getElementById("formatSizeValue").textContent =
+                    Math.round(f.scale * 100) + "%";
+            }
+
+            function saveCurrentFormat() {
+                var target = document.getElementById("formatTarget").value;
+                formats[target].bold = document.getElementById("formatBold").checked;
+                formats[target].scale =
+                    Number(document.getElementById("formatSize").value) / 100;
+                applyFormat();
+            }
+
+            document.getElementById("formatTarget").addEventListener("change", applyFormat);
+            document.getElementById("formatBold").addEventListener("change", saveCurrentFormat);
+            document.getElementById("formatSize").addEventListener("input", saveCurrentFormat);
+
+            document.getElementById("resetFormatBtn").addEventListener("click", function () {
+                var target = document.getElementById("formatTarget").value;
+                formats[target] = { bold: false, scale: 1.00 };
+                applyFormat();
+            });
+
+            function updateCustomControls() {
+                var on = document.getElementById("customLineEnabled").checked;
+                ["customLineText", "customLinePosition", "customLineAlign", "customLineX", "customLineY", "customLineSize", "customLineBold"].forEach(function (id) {
+                    document.getElementById(id).disabled = !on;
+                });
+            }
+
+            function customLineData() {
+                return {
+                    enabled: document.getElementById("customLineEnabled").checked,
+                    text: getRaw("customLineText"),
+                    position: document.getElementById("customLinePosition").value,
+                    align: document.getElementById("customLineAlign").value,
+                    x: Number(document.getElementById("customLineX").value) || 0,
+                    y: Number(document.getElementById("customLineY").value) || 0,
+                    scale: (Number(document.getElementById("customLineSize").value) || 100) / 100,
+                    bold: document.getElementById("customLineBold").checked
+                };
+            }
+
+            function updateCustomValueLabels() {
+                document.getElementById("customLineXValue").textContent = document.getElementById("customLineX").value + " mm";
+                document.getElementById("customLineYValue").textContent = document.getElementById("customLineY").value + " mm";
+                document.getElementById("customLineSizeValue").textContent = document.getElementById("customLineSize").value + "%";
+            }
+
+            function generatePage() {
+                var assignmentLabel = getRaw("assignmentLabel");
+                var assignmentNo = getRaw("assignmentNo");
+                var hasAssignment = !!(assignmentLabel || assignmentNo);
+                document.getElementById("assignmentBlock").style.display = hasAssignment ? "block" : "none";
+                document.getElementById("pAssignmentLabel").textContent = assignmentLabel;
+                document.getElementById("pAssignment").textContent = assignmentNo;
+                document.getElementById("pAssignmentSpace").textContent = (assignmentLabel && assignmentNo) ? " " : "";
+
+                var nextEnabled = document.getElementById("assignmentNextLine").checked;
+                var nextText = getRaw("assignmentNextText");
+                var nextEl = document.getElementById("pAssignmentNext");
+                nextEl.textContent = nextText;
+                nextEl.style.display = (nextEnabled && nextText && hasAssignment) ? "block" : "none";
+
+                var custom = customLineData();
+                var customVisible = custom.enabled && !!custom.text;
+                var customInAssignment = customVisible && custom.position === "belowAssignment";
+                var customSide = customVisible && custom.position === "sideAssignment";
+                var customFloat = document.getElementById("pCustomLineFloating");
+                var customInside = document.getElementById("pCustomLine");
+                customInside.style.display = customInAssignment ? "block" : "none";
+                customFloat.style.display = (!customInAssignment && !customSide && customVisible) ? "block" : "none";
+                customInside.textContent = customInAssignment ? custom.text : "";
+                customFloat.textContent = (!customInAssignment && !customSide && customVisible) ? custom.text : "";
+                customInside.style.fontSize = (7 * custom.scale) + "mm";
+                customInside.style.fontWeight = custom.bold ? "700" : "400";
+                customFloat.style.fontSize = (7 * custom.scale) + "mm";
+                customFloat.style.fontWeight = custom.bold ? "700" : "400";
+                customFloat.style.textAlign = custom.align;
+                customFloat.style.transform = "translateX(" + custom.x + "mm) translateY(" + custom.y + "mm)";
+                customInside.style.transform = "translateX(" + custom.x + "mm) translateY(" + custom.y + "mm)";
+
+                if (customSide && hasAssignment) {
+                    customInside.style.display = "block";
+                    customInside.textContent = custom.text;
+                    customInside.style.position = "absolute";
+                    customInside.style.left = "50%";
+                    customInside.style.top = "0";
+                    customInside.style.marginLeft = "18mm";
+                    customInside.style.width = "70mm";
+                    customInside.style.textAlign = custom.align;
+                    customInside.style.transform = "translateX(" + custom.x + "mm) translateY(" + custom.y + "mm)";
+                } else {
+                    customInside.style.position = "static";
+                    customInside.style.marginLeft = "0";
+                    customInside.style.width = "auto";
+                }
+
+                // Dynamic vertical flow. Only sections affected by the selected custom-line location move.
+                // Reserve enough vertical room for every custom-line row, including explicit Enter breaks.
+                var customLineRows = customVisible ? custom.text.split(/\r?\n/).length : 0;
+                var customFlowHeight = customVisible ? Math.max(10, customLineRows * 8.4) : 0;
+                var nextLineHeight = (nextEnabled && nextText) ? 10 : 0;
+                var aboveLogoShift = customVisible && custom.position === "aboveLogo" ? customFlowHeight : 0;
+                var belowAssignmentShift = customVisible && custom.position === "belowAssignment" ? customFlowHeight : 0;
+                var courseShift = customVisible && (custom.position === "belowAssignment" || custom.position === "aboveCourse" || custom.position === "belowCourse") ? customFlowHeight : 0;
+                var submissionShift = customVisible && (custom.position === "belowAssignment" || custom.position === "aboveCourse" || custom.position === "belowCourse" || custom.position === "aboveSubmission" || custom.position === "belowSubmission") ? customFlowHeight : 0;
+                document.querySelector(".logo").style.top = (43 + aboveLogoShift) + "mm";
+                document.getElementById("assignmentBlock").style.top = (84 + nextLineHeight + aboveLogoShift) + "mm";
+                document.querySelector(".semester").style.top = (96.5 + nextLineHeight + aboveLogoShift + belowAssignmentShift) + "mm";
+                document.querySelector(".session").style.top = (111 + nextLineHeight + aboveLogoShift + belowAssignmentShift) + "mm";
+                document.querySelector(".course").style.top = (124.5 + nextLineHeight + aboveLogoShift + courseShift) + "mm";
+                document.querySelector(".submission-grid").style.top = (151.5 + nextLineHeight + aboveLogoShift + submissionShift) + "mm";
+
+                if (customVisible && custom.position === "aboveLogo") {
+                    customFloat.style.top = (31.5 + custom.y) + "mm";
+                } else if (customVisible && custom.position === "aboveCourse") {
+                    customFloat.style.top = (118.5 + nextLineHeight + custom.y) + "mm";
+                } else if (customVisible && custom.position === "belowCourse") {
+                    customFloat.style.top = (145.5 + nextLineHeight + custom.y) + "mm";
+                } else if (customVisible && custom.position === "aboveSubmission") {
+                    customFloat.style.top = (146.5 + nextLineHeight + custom.y) + "mm";
+                } else if (customVisible && custom.position === "belowSubmission") {
+                    customFloat.style.top = (238 + nextLineHeight + custom.y) + "mm";
+                }
+
+                document.getElementById("pSemester").textContent = getValue("semester", " ");
+                document.getElementById("pSession").textContent = getValue("session", " ");
+                document.getElementById("pCourseName").textContent = getValue("courseName", "________________");
+                document.getElementById("pCourseCode").textContent = getValue("courseCode", "________________");
+                document.getElementById("pTeacher").textContent = getValue("teacherName", "________________");
+                document.getElementById("pProfessor").textContent = getValue("professor", "Assistant Professor");
+                document.getElementById("pStudent").textContent = getValue("studentName", "________________");
+                document.getElementById("pRoll").textContent = getValue("rollNo", "________________");
+                document.getElementById("pSemSection").textContent = getValue("semSection", "________________");
+
+                var status = document.getElementById("status");
+                status.textContent = "Front page generated ✓";
+                setTimeout(function () { status.textContent = ""; }, 1600);
+            }
+
+
+            document.getElementById("assignmentNextLine").addEventListener("change", function () {
+                var input = document.getElementById("assignmentNextText");
+                input.disabled = !this.checked;
+                if (this.checked) {
+                    input.focus();
+                } else {
+                    input.value = "";
+                }
+                generatePage();
+            });
+
+            document.getElementById("assignmentNextText").addEventListener("input", function () {
+                if (document.getElementById("assignmentNextLine").checked) {
+                    generatePage();
+                }
+            });
+
+            ["customLineEnabled", "customLineText", "customLinePosition", "customLineAlign", "customLineX", "customLineY", "customLineSize", "customLineBold"].forEach(function (id) {
+                document.getElementById(id).addEventListener("input", function () {
+                    updateCustomValueLabels();
+                    if (id === "customLineEnabled") updateCustomControls();
+                    generatePage();
+                });
+                document.getElementById(id).addEventListener("change", function () {
+                    updateCustomValueLabels();
+                    if (id === "customLineEnabled") updateCustomControls();
+                    generatePage();
+                });
+            });
+            updateCustomControls();
+            updateCustomValueLabels();
+
+            document.getElementById("generateBtn").addEventListener(
+                "click",
+                generatePage
+            );
+
+
+            document.getElementById("clearBtn").addEventListener(
+                "click",
+                function () {
+
+                    document.getElementById("assignmentLabel").value = "Assignment :";
+                    document.getElementById("assignmentNo").value = "1";
+                    document.getElementById("assignmentNextLine").checked = false;
+                    document.getElementById("assignmentNextText").value = "";
+                    document.getElementById("assignmentNextText").disabled = true;
+                    document.getElementById("customLineEnabled").checked = false;
+                    document.getElementById("customLineText").value = "";
+                    document.getElementById("customLinePosition").value = "belowAssignment";
+                    document.getElementById("customLineAlign").value = "center";
+                    document.getElementById("customLineX").value = "0";
+                    document.getElementById("customLineY").value = "0";
+                    document.getElementById("customLineSize").value = "100";
+                    document.getElementById("customLineBold").checked = false;
+                    updateCustomControls();
+                    updateCustomValueLabels();
+                    document.getElementById("semester").value = "3SEM";
+                    document.getElementById("session").value = "2026-2027";
+
+                    document.getElementById("courseName").value = "";
+                    document.getElementById("courseCode").value = "";
+                    document.getElementById("subjectShort").value = "";
+
+                    document.getElementById("teacherName").value = "";
+                    document.getElementById("professor").value = "Assistant Professor";
+
+                    document.getElementById("studentName").value = "";
+                    document.getElementById("rollNo").value = "";
+                    document.getElementById("semSection").value = "";
+
+                    Object.keys(defaultFormats).forEach(function (key) {
+                        formats[key] = { bold: false, scale: 1.00 };
+                    });
+                    applyFormat();
+
+                    document.getElementById("status").textContent = "Form cleared";
+
+                    setTimeout(function () {
+                        document.getElementById("status").textContent = "";
+                    }, 1200);
+                }
+            );
+
+
+
+            /* ---------- DIRECT DOWNLOADS ---------- */
+
+            function safeFilePart(value) {
+                value = (value || "").trim();
+                if (!value) return "";
+                return value
+                    .replace(/[\\/:*?"<>|]/g, "")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+
+            function downloadBaseName() {
+                var first = getValue("studentName", "Student").split(/\s+/)[0];
+                var course = getRaw("subjectShort") || getValue("courseName", "Assignment");
+                first = safeFilePart(first);
+                course = safeFilePart(course);
+                return first + "'s " + course + " Front Page";
+            }
+
+            function svgEscape(value) {
+                return String(value)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&apos;");
+            }
+
+            function mm(v, width) {
+                return v * (width / 210);
+            }
+
+            function textStyle(key, baseMm) {
+                var f = formats[key] || { bold: false, scale: 1 };
+                var size = baseMm * f.scale;
+                return {
+                    size: size,
+                    weight: f.bold ? 700 : 400
+                };
+            }
+
+            function getLogoData() {
+                return new Promise(function (resolve) {
+                    var img = new Image();
+                    img.onload = function () {
+                        try {
+                            var c = document.createElement("canvas");
+                            c.width = img.naturalWidth || 500;
+                            c.height = img.naturalHeight || 500;
+                            var x = c.getContext("2d");
+                            x.drawImage(img, 0, 0);
+                            resolve(c.toDataURL("image/jpeg", .92));
+                        } catch (e) {
+                            resolve("");
+                        }
+                    };
+                    img.onerror = function () { resolve(""); };
+                    img.src = "logo.jpg";
+                });
+            }
+
+            async function buildPageSvg() {
+                var W = 1240, H = 1754;
+                var sx = W / 210, sy = H / 297;
+
+                function X(mmVal) { return mmVal * sx; }
+                function Y(mmVal) { return mmVal * sy; }
+
+                var blue = "#315b9b";
+                var parts = [];
+                parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">');
+                parts.push('<rect width="100%" height="100%" fill="#fff"/>');
+                parts.push('<rect x="' + X(14) + '" y="' + Y(19) + '" width="' + X(182) + '" height="' + Y(252) + '" fill="none" stroke="#222" stroke-width="' + X(.65) + '"/>');
+
+                var serif = "Times New Roman, Times, serif";
+
+                // Institution
+                parts.push('<text x="' + X(105) + '" y="' + Y(31) + '" text-anchor="middle" font-family="' + serif + '" font-size="' + X(7.55) + 'px" font-weight="700">ST. ANDREWS INSTITUTE OF TECHNOLOGY &amp;</text>');
+                parts.push('<text x="' + X(105) + '" y="' + Y(39.7) + '" text-anchor="middle" font-family="' + serif + '" font-size="' + X(7.55) + 'px" font-weight="700">MANAGEMENT, GURUGRAM</text>');
+
+                // Logo
+                var logo = await getLogoData();
+                if (logo) {
+                    parts.push('<image href="' + logo + '" x="' + X(85.5) + '" y="' + Y(43) + '" width="' + X(39) + '" height="' + X(39) + '" preserveAspectRatio="xMidYMid meet"/>');
+                }
+
+                // Helper
+                function centered(text, yMm, sizeMm, key, underline) {
+                    var st = textStyle(key, sizeMm);
+                    parts.push('<text x="' + X(105) + '" y="' + Y(yMm) + '" text-anchor="middle" font-family="' + serif + '" font-size="' + X(st.size) + 'px" font-weight="' + st.weight + '" fill="' + blue + '"' + (underline ? ' text-decoration="underline"' : '') + '>' + svgEscape(text) + '</text>');
+                }
+
+                var assignmentLabel = getRaw("assignmentLabel");
+                var assignmentNo = getRaw("assignmentNo");
+                var hasAssignment = !!(assignmentLabel || assignmentNo);
+                var assignmentText = (assignmentLabel && assignmentNo) ? assignmentLabel + " " + assignmentNo : (assignmentLabel || assignmentNo);
+                if (hasAssignment) centered(assignmentText, 91.0, 7, "assignmentNo", true);
+
+                var nextEnabled = document.getElementById("assignmentNextLine").checked;
+                var nextText = getRaw("assignmentNextText");
+                if (nextEnabled && nextText && hasAssignment) centered(nextText, 98.0, 7, "assignmentNo", true);
+
+                var custom = customLineData();
+                var customVisible = custom.enabled && !!custom.text;
+                var nextShift = (nextEnabled && nextText) ? 10 : 0;
+                var belowAssignmentShift = (customVisible && custom.position === "belowAssignment") ? 10 : 0;
+                var courseShift = nextShift + belowAssignmentShift + ((customVisible && (custom.position === "aboveCourse" || custom.position === "belowCourse")) ? 10 : 0);
+                var submissionShift = courseShift + ((customVisible && (custom.position === "aboveSubmission" || custom.position === "belowSubmission")) ? 10 : 0);
+
+                if (customVisible && custom.position === "belowAssignment") centered(custom.text, 98.0 + nextShift, 7, "assignmentNo", true);
+                if (customVisible && custom.position === "sideAssignment" && hasAssignment) {
+                    var side = textStyle("assignmentNo", 7);
+                    parts.push('<text x="' + X(123 + custom.x) + '" y="' + Y(91 + custom.y) + '" text-anchor="middle" font-family="' + serif + '" font-size="' + X(side.size * custom.scale) + 'px" font-weight="' + (custom.bold ? 700 : 700) + '" fill="' + blue + '" text-decoration="underline">' + svgEscape(custom.text) + '</text>');
+                }
+
+                centered("Semester- " + getValue("semester", " "), 103.2 + nextShift + belowAssignmentShift, 7, "semester", false);
+                centered("Session: " + getValue("session", " "), 117.7 + nextShift + belowAssignmentShift, 7, "session", false);
+
+                if (customVisible && custom.position === "aboveCourse") centered(custom.text, 124.5 + nextShift, 7 * custom.scale, "assignmentNo", true);
+                var cn = textStyle("courseName", 6.05);
+                parts.push('<text x="' + X(105) + '" y="' + Y(133.5 + courseShift) + '" text-anchor="middle" font-family="' + serif + '" font-size="' + X(cn.size) + 'px" font-weight="' + cn.weight + '" fill="' + blue + '">COURSE NAME: ' + svgEscape(getValue("courseName", "________________")) + '</text>');
+
+                if (customVisible && custom.position === "belowCourse") centered(custom.text, 143.5 + nextShift + belowAssignmentShift, 7 * custom.scale, "assignmentNo", true);
+                var cc = textStyle("courseCode", 5.25);
+                parts.push('<text x="' + X(105) + '" y="' + Y(141.2 + courseShift) + '" text-anchor="middle" font-family="' + serif + '" font-size="' + X(cc.size) + 'px" font-weight="' + cc.weight + '" fill="' + blue + '">COURSE CODE: ' + svgEscape(getValue("courseCode", "________________")) + '</text>');
+
+                if (customVisible && custom.position === "aboveSubmission") centered(custom.text, 151.0 + courseShift, 7 * custom.scale, "assignmentNo", true);
+                // Submission section
+                var leftX = 23, rightX = 104, topY = 166.8 + submissionShift;
+                parts.push('<text x="' + X(leftX) + '" y="' + Y(topY) + '" font-family="' + serif + '" font-size="' + X(5) + 'px" font-weight="700" text-decoration="underline">Submitted To:</text>');
+                parts.push('<text x="' + X(rightX) + '" y="' + Y(topY) + '" font-family="' + serif + '" font-size="' + X(5) + 'px" font-weight="700" text-decoration="underline">Submitted by:</text>');
+
+                var teacher = textStyle("teacherName", 4.35);
+                parts.push('<text x="' + X(leftX) + '" y="' + Y(topY + 11.4) + '" font-family="' + serif + '" font-size="' + X(teacher.size) + 'px" font-weight="' + teacher.weight + '">Name: ' + svgEscape(getValue("teacherName", "________________")) + '</text>');
+
+                var prof = textStyle("professor", 4.35);
+                parts.push('<text x="' + X(leftX) + '" y="' + Y(topY + 19.9) + '" font-family="' + serif + '" font-size="' + X(prof.size) + 'px" font-weight="' + prof.weight + '">' + svgEscape(getValue("professor", "Assistant Professor")) + '</text>');
+
+                parts.push('<text x="' + X(leftX) + '" y="' + Y(topY + 35) + '" font-family="' + serif + '" font-size="' + X(4.35) + 'px">Sign:</text>');
+                parts.push('<line x1="' + X(leftX + 13) + '" y1="' + Y(topY + 35) + '" x2="' + X(leftX + 55) + '" y2="' + Y(topY + 35) + '" stroke="#111" stroke-width="' + X(.35) + '"/>');
+
+                var student = textStyle("studentName", 4.35);
+                var roll = textStyle("rollNo", 4.35);
+                var sem = textStyle("semSection", 4.35);
+
+                parts.push('<text x="' + X(rightX) + '" y="' + Y(topY + 11.4) + '" font-family="' + serif + '" font-size="' + X(student.size) + 'px" font-weight="' + student.weight + '">Name: ' + svgEscape(getValue("studentName", "________________")) + '</text>');
+                parts.push('<text x="' + X(rightX) + '" y="' + Y(topY + 19.9) + '" font-family="' + serif + '" font-size="' + X(roll.size) + 'px" font-weight="' + roll.weight + '">Roll No: ' + svgEscape(getValue("rollNo", "________________")) + '</text>');
+                parts.push('<text x="' + X(rightX) + '" y="' + Y(195.2 + submissionShift) + '" font-family="' + serif + '" font-size="' + X(sem.size) + 'px" font-weight="' + sem.weight + '">Sem &amp; Section: ' + svgEscape(getValue("semSection", "________________")) + '</text>');
+
+                if (customVisible && custom.position === "belowSubmission") centered(custom.text, 238 + submissionShift, 7 * custom.scale, "assignmentNo", true);
+
+                parts.push('</svg>');
+                return parts.join("");
+            }
+
+            function triggerDownload(blob, filename) {
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+            }
+
+            async function downloadHtml() {
+                var name = downloadBaseName() + ".html";
+                var clone = document.documentElement.cloneNode(true);
+
+                // Remove creator/input UI from the downloaded document; keep only the front page.
+                var app = clone.querySelector(".app");
+                if (app) {
+                    var preview = app.querySelector(".preview-wrap");
+                    var newBody = document.createElement("body");
+                    if (preview) newBody.appendChild(preview.cloneNode(true));
+                    clone.querySelector("body").replaceChildren(newBody.firstElementChild || document.createElement("div"));
+                }
+
+                var blob = new Blob(["<!DOCTYPE html>\n", clone.outerHTML], { type: "text/html;charset=utf-8" });
+                triggerDownload(blob, name);
+            }
+
+            async function renderCanvas() {
+                var svg = await buildPageSvg();
+                var blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+                var url = URL.createObjectURL(blob);
+
+                return new Promise(function (resolve, reject) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var canvas = document.createElement("canvas");
+                        canvas.width = 2480;
+                        canvas.height = 3508;
+                        var ctx = canvas.getContext("2d");
+                        ctx.fillStyle = "#fff";
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        URL.revokeObjectURL(url);
+                        resolve(canvas);
+                    };
+                    img.onerror = function (e) {
+                        URL.revokeObjectURL(url);
+                        reject(e);
+                    };
+                    img.src = url;
+                });
+            }
+
+            async function downloadImage(kind) {
+                var canvas = await renderCanvas();
+                var mime = kind === "jpg" ? "image/jpeg" : "image/png";
+                var ext = kind === "jpg" ? "jpg" : "png";
+                canvas.toBlob(function (blob) {
+                    triggerDownload(blob, downloadBaseName() + "." + ext);
+                }, mime, 0.95);
+            }
+
+            function canvasJpegBytes(canvas) {
+                var data = canvas.toDataURL("image/jpeg", .94);
+                var raw = atob(data.split(",")[1]);
+                var arr = new Uint8Array(raw.length);
+                for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+                return arr;
+            }
+
+            function buildPdfFromJpeg(jpeg, width, height) {
+                function enc(s) { return new TextEncoder().encode(s); }
+                function concat(parts) {
+                    var total = parts.reduce(function (n, p) { return n + p.length }, 0);
+                    var out = new Uint8Array(total), pos = 0;
+                    parts.forEach(function (p) { out.set(p, pos); pos += p.length; });
+                    return out;
+                }
+
+                var objects = [];
+                objects.push(enc("<< /Type /Catalog /Pages 2 0 R >>"));
+                objects.push(enc("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+                objects.push(enc("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>"));
+                var stream = "q\n595.28 0 0 841.89 0 0 cm\n/Im1 Do\nQ\n";
+                objects.push(enc("<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream"));
+                objects.push(jpeg);
+                objects.push(enc("<< /Type /XObject /Subtype /Image /Width " + width + " /Height " + height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n"));
+                // Object 5 needs dictionary + stream bytes; handle specially below.
+                var finalParts = [enc("%PDF-1.4\n%âãÏÓ\n")];
+                var offsets = [0];
+                var current = finalParts[0].length;
+
+                // Objects 1-4
+                for (var n = 0; n < 4; n++) {
+                    offsets[n + 1] = current;
+                    var head = enc((n + 1) + " 0 obj\n");
+                    var body = objects[n];
+                    var tail = enc("\nendobj\n");
+                    finalParts.push(head, body, tail);
+                    current += head.length + body.length + tail.length;
+                }
+
+                // Object 5 image
+                offsets[5] = current;
+                var dict = enc("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + width + " /Height " + height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n");
+                var end = enc("\nendstream\nendobj\n");
+                finalParts.push(dict, jpeg, end);
+                current += dict.length + jpeg.length + end.length;
+
+                var xref = current;
+                var xrefText = "xref\n0 6\n0000000000 65535 f \n";
+                for (var k = 1; k <= 5; k++) {
+                    xrefText += String(offsets[k]).padStart(10, "0") + " 00000 n \n";
+                }
+                xrefText += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+                finalParts.push(enc(xrefText));
+                return concat(finalParts);
+            }
+
+            async function downloadPdf() {
+                var canvas = await renderCanvas();
+                var jpeg = canvasJpegBytes(canvas);
+                var pdfBytes = buildPdfFromJpeg(jpeg, canvas.width, canvas.height);
+                triggerDownload(new Blob([pdfBytes], { type: "application/pdf" }), downloadBaseName() + ".pdf");
+            }
+
+            document.getElementById("downloadPdfBtn").addEventListener("click", function () {
+                downloadPdf().catch(function () { alert("PDF creation failed. Please use Print / Save PDF."); });
+            });
+
+            document.getElementById("downloadPngBtn").addEventListener("click", function () {
+                downloadImage("png").catch(function () { alert("PNG creation failed."); });
+            });
+
+            document.getElementById("downloadJpgBtn").addEventListener("click", function () {
+                downloadImage("jpg").catch(function () { alert("JPG creation failed."); });
+            });
+
+            document.getElementById("downloadHtmlBtn").addEventListener("click", function () {
+                downloadHtml().catch(function () { alert("HTML download failed."); });
+            });
+
+            document.getElementById("printBtn").addEventListener(
+                "click",
+                function () {
+                    // Browsers use the page title as the default "Save as PDF" file name.
+                    var originalTitle = document.title;
+                    document.title = downloadBaseName();
+                    var restore = function () {
+                        document.title = originalTitle;
+                        window.removeEventListener("afterprint", restore);
+                    };
+                    window.addEventListener("afterprint", restore);
+                    window.print();
+                }
+            );
+
+
+
+            /* ---------- SAVED DETAILS (subjects, teachers, students) ---------- */
+
+            var STORE_KEY = "frontPageSavedDetails.v1";
+
+            var savedConfig = {
+                subjects: {
+                    listId: "savedSubjects",
+                    fields: { name: "courseName", code: "courseCode", short: "subjectShort" },
+                    required: ["name", "code"],
+                    missing: "Enter both the course name and course code to save a subject",
+                    empty: "No subjects saved yet. Fill Course Name and Course Code, then click Save.",
+                    title: function (it) { return it.name; },
+                    sub: function (it) { return it.code + (it.short ? " · " + it.short : ""); },
+                    // One code = one subject and one subject = one code.
+                    sameAs: function (a, b) { return eq(a.code, b.code) || eq(a.name, b.name); }
+                },
+                teachers: {
+                    listId: "savedTeachers",
+                    fields: { name: "teacherName", designation: "professor" },
+                    required: ["name"],
+                    missing: "Enter the teacher name to save it",
+                    empty: "No teachers saved yet. Fill Submitted To, then click Save.",
+                    title: function (it) { return it.name; },
+                    sub: function (it) { return it.designation || ""; },
+                    sameAs: function (a, b) { return eq(a.name, b.name); }
+                },
+                students: {
+                    listId: "savedStudents",
+                    fields: { name: "studentName", roll: "rollNo", semSection: "semSection" },
+                    required: ["name"],
+                    missing: "Enter the student name to save it",
+                    empty: "No students saved yet. Fill Submitted By, then click Save.",
+                    title: function (it) { return it.name; },
+                    sub: function (it) {
+                        return [it.roll ? "Roll " + it.roll : "", it.semSection].filter(Boolean).join(" · ");
+                    },
+                    sameAs: function (a, b) { return eq(a.name, b.name) && eq(a.roll, b.roll); }
+                }
+            };
+
+            function eq(a, b) {
+                return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+            }
+
+            function loadSaved() {
+                var data = {};
+                try { data = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { data = {}; }
+                Object.keys(savedConfig).forEach(function (k) {
+                    if (!Array.isArray(data[k])) data[k] = [];
+                });
+                return data;
+            }
+
+            var saved = loadSaved();
+            var SHARED_API = "/api/saved-details";
+            var sharedReady = false;
+
+            async function sharedRequest(method, body, adminPin) {
+                var headers = { "Content-Type": "application/json" };
+                if (adminPin) headers["x-admin-pin"] = adminPin;
+                var response = await fetch(SHARED_API, {
+                    method: method,
+                    headers: headers,
+                    body: body ? JSON.stringify(body) : undefined
+                });
+                var result = {};
+                try { result = await response.json(); } catch (e) {}
+                if (!response.ok) throw new Error(result.error || "Shared storage request failed");
+                return result;
+            }
+
+            async function syncSharedSaved() {
+                try {
+                    var localCopy = {};
+                    Object.keys(savedConfig).forEach(function (kind) {
+                        localCopy[kind] = saved[kind].slice();
+                    });
+                    var remote = await sharedRequest("GET");
+                    // Student details stay in this browser only and are never uploaded.
+                    // Import shared subjects/teachers once; keep local student details untouched.
+                    var migrationKey = "frontPageSharedMigration.v1";
+                    if (localStorage.getItem(migrationKey) !== "done") {
+                        for (var kind of ["subjects", "teachers"]) {
+                            for (var item of localCopy[kind]) {
+                                await sharedRequest("POST", { kind: kind, item: item });
+                            }
+                        }
+                        localStorage.setItem(migrationKey, "done");
+                        remote = await sharedRequest("GET");
+                    }
+                    var pendingDeleteKeys = {};
+                    (remote.deleteRequests || []).forEach(function (request) {
+                        if (request.status === "pending") {
+                            pendingDeleteKeys[request.kind + ":" + String(request.record_id)] = true;
+                        }
+                    });
+                    ["subjects", "teachers"].forEach(function (kind) {
+                        saved[kind] = (Array.isArray(remote[kind]) ? remote[kind] : []).filter(function (item) {
+                            return !pendingDeleteKeys[kind + ":" + String(item.id)];
+                        });
+                    });
+                    // saved.students remains local to this browser profile.
+                    persistSaved();
+                    sharedReady = true;
+                    Object.keys(savedConfig).forEach(renderSaved);
+                    updateSuggestions();
+                    renderDeleteRequests(remote.deleteRequests || []);
+                    renderSaveRequests(remote.saveRequests || []);
+                    flashStatus("Shared saved details are up to date ✓");
+                } catch (error) {
+                    flashStatus("Shared storage unavailable: " + error.message);
+                }
+            }
+
+            function persistSaved() {
+                try {
+                    localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+                    return true;
+                } catch (e) {
+                    flashStatus("Could not save — browser storage is unavailable");
+                    return false;
+                }
+            }
+
+            function flashStatus(text) {
+                var status = document.getElementById("status");
+                status.textContent = text;
+                clearTimeout(flashStatus.t);
+                flashStatus.t = setTimeout(function () { status.textContent = ""; }, 2200);
+            }
+
+            function currentItem(kind) {
+                var cfg = savedConfig[kind], item = {};
+                Object.keys(cfg.fields).forEach(function (f) { item[f] = getRaw(cfg.fields[f]); });
+                return item;
+            }
+
+            function fillItem(kind, item, skipField) {
+                var cfg = savedConfig[kind];
+                Object.keys(cfg.fields).forEach(function (f) {
+                    if (f === skipField) return;
+                    var el = document.getElementById(cfg.fields[f]);
+                    el.value = item[f] || (cfg.fields[f] === "professor" ? "Assistant Professor" : "");
+                });
+            }
+
+            function isActive(kind, item) {
+                var cur = currentItem(kind), cfg = savedConfig[kind];
+                return Object.keys(cfg.fields).every(function (f) { return eq(cur[f], item[f]); });
+            }
+
+            function openDeleteChoice(recordTitle) {
+                return new Promise(function (resolve) {
+                    var modal = document.getElementById("adminDeleteModal");
+                    var form = document.getElementById("adminDeleteForm");
+                    var input = document.getElementById("adminDeletePin");
+                    var error = document.getElementById("adminPinError");
+                    var toggle = document.getElementById("adminPinToggle");
+                    var choices = document.getElementById("adminDeleteChoices");
+                    var pinArea = document.getElementById("adminPinArea");
+                    var requestCancel = document.getElementById("adminRequestCancelRow");
+                    var settled = false;
+                    document.getElementById("adminDeleteTitle").textContent = "Administrator Approval Required";
+                    document.getElementById("adminDeleteRecord").textContent = "Record: " + recordTitle;
+                    input.value = ""; input.type = "password"; toggle.textContent = "Show";
+                    error.textContent = ""; choices.hidden = false; pinArea.hidden = true; requestCancel.hidden = false;
+                    modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
+                    function finish(value) {
+                        if (settled) return;
+                        settled = true; modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true");
+                        input.value = ""; input.type = "password"; form.onsubmit = null;
+                        document.getElementById("adminDeleteCancel").onclick = null;
+                        document.getElementById("adminRequestCancel").onclick = null;
+                        document.getElementById("adminChoosePin").onclick = null;
+                        document.getElementById("adminChooseRequest").onclick = null;
+                        toggle.onclick = null; document.removeEventListener("keydown", onKeyDown); resolve(value);
+                    }
+                    function onKeyDown(event) { if (event.key === "Escape") finish(null); }
+                    document.getElementById("adminChoosePin").onclick = function () {
+                        choices.hidden = true; requestCancel.hidden = true; pinArea.hidden = false; input.focus();
+                    };
+                    document.getElementById("adminChooseRequest").onclick = function () { finish({ action: "request" }); };
+                    document.getElementById("adminDeleteCancel").onclick = function () {
+                        choices.hidden = false; requestCancel.hidden = false; pinArea.hidden = true; error.textContent = "";
+                    };
+                    document.getElementById("adminRequestCancel").onclick = function () { finish(null); };
+                    form.onsubmit = function (event) {
+                        event.preventDefault();
+                        var pin = input.value.trim();
+                        if (!pin) { error.textContent = "Please enter the administrator PIN."; input.focus(); return; }
+                        finish({ action: "admin", pin: pin });
+                    };
+                    toggle.onclick = function () {
+                        var visible = input.type === "password"; input.type = visible ? "text" : "password";
+                        toggle.textContent = visible ? "Hide" : "Show"; input.focus();
+                    };
+                    document.addEventListener("keydown", onKeyDown);
+                });
+            }
+
+            async function loadDeleteRequests() {
+                try {
+                    var result = await sharedRequest("GET");
+                    renderDeleteRequests(result.deleteRequests || []);
+                    renderSaveRequests(result.saveRequests || []);
+                } catch (error) {
+                    var list = document.getElementById("deleteRequestsList");
+                    if (list) list.textContent = "Could not load deletion requests.";
+                }
+            }
+
+            function renderSaveRequests(requests) {
+                var list = document.getElementById("saveRequestsList");
+                var count = document.getElementById("saveRequestCount");
+                if (!list || !count) return;
+                count.textContent = String(requests.length);
+                list.replaceChildren();
+                if (!requests.length) {
+                    var empty = document.createElement("div");
+                    empty.className = "saved-empty";
+                    empty.textContent = "No pending save requests.";
+                    list.appendChild(empty);
+                    return;
+                }
+                requests.forEach(function (request) {
+                    var card = document.createElement("div"); card.className = "delete-request-item";
+                    var item = request.record_snapshot || {};
+                    var cfg = savedConfig[request.kind];
+                    var title = document.createElement("div"); title.className = "delete-request-title";
+                    title.textContent = (request.kind === "subjects" ? "Subject: " : "Teacher: ") + (cfg ? cfg.title(item) : "Saved detail");
+                    var meta = document.createElement("div"); meta.className = "delete-request-meta";
+                    meta.textContent = "Submitted " + (request.created_at ? new Date(request.created_at).toLocaleString() : "recently");
+                    var actions = document.createElement("div"); actions.className = "delete-request-actions";
+                    var approve = document.createElement("button"); approve.type = "button"; approve.className = "request-approve"; approve.textContent = "Approve";
+                    var reject = document.createElement("button"); reject.type = "button"; reject.className = "request-reject"; reject.textContent = "Reject";
+                    approve.addEventListener("click", function () { resolveSaveRequest(request, "approve"); });
+                    reject.addEventListener("click", function () { resolveSaveRequest(request, "reject"); });
+                    actions.append(approve, reject); card.append(title, meta, actions); list.appendChild(card);
+                });
+            }
+
+            async function resolveSaveRequest(request, decision) {
+                var choice = await openDeleteChoice("Review save request");
+                if (!choice || choice.action !== "admin") {
+                    flashStatus("Admin PIN is required to review save requests.");
+                    return;
+                }
+                try {
+                    await sharedRequest("PATCH", { action: "resolve_save_request", requestId: request.id, decision: decision }, choice.pin);
+                    await syncSharedSaved();
+                    flashStatus(decision === "approve" ? "New detail approved and shared ✓" : "Save request rejected ✓");
+                } catch (error) {
+                    flashStatus(error.message);
+                }
+            }
+
+            function renderDeleteRequests(requests) {
+                var list = document.getElementById("deleteRequestsList");
+                var count = document.getElementById("deleteRequestCount");
+                if (!list || !count) return;
+                count.textContent = String(requests.length);
+                list.replaceChildren();
+                if (!requests.length) {
+                    var empty = document.createElement("div");
+                    empty.className = "saved-empty"; empty.textContent = "No deletion requests yet.";
+                    list.appendChild(empty); return;
+                }
+                requests.forEach(function (request) {
+                    var card = document.createElement("div"); card.className = "delete-request-item";
+                    var title = document.createElement("div"); title.className = "delete-request-title";
+                    var item = request.record_snapshot || {};
+                    var cfg = savedConfig[request.kind];
+                    title.textContent = (cfg ? request.kind.slice(0, -1) : "Record") + ": " + (cfg ? cfg.title(item) : "Saved record");
+                    var meta = document.createElement("div"); meta.className = "delete-request-meta";
+                    meta.textContent = "Requested " + (request.created_at ? new Date(request.created_at).toLocaleString() : "recently");
+                    var actions = document.createElement("div"); actions.className = "delete-request-actions";
+                    var approve = document.createElement("button"); approve.type = "button"; approve.className = "request-approve"; approve.textContent = "Delete permanently";
+                    var reject = document.createElement("button"); reject.type = "button"; reject.className = "request-reject"; reject.textContent = "Move back to Saved Details";
+                    approve.addEventListener("click", function () { resolveDeleteRequest(request, "approve"); });
+                    reject.addEventListener("click", function () { resolveDeleteRequest(request, "reject"); });
+                    actions.append(approve, reject); card.append(title, meta, actions); list.appendChild(card);
+                });
+            }
+
+            async function resolveDeleteRequest(request, decision) {
+                var choice = await openDeleteChoice("Review deletion request");
+                if (!choice || choice.action !== "admin") {
+                    flashStatus("Admin PIN is required to review deletion requests.");
+                    return;
+                }
+                try {
+                    await sharedRequest("PATCH", { action: "resolve_delete_request", requestId: request.id, decision: decision }, choice.pin);
+                    await syncSharedSaved();
+                    await loadDeleteRequests();
+                    flashStatus(decision === "approve" ? "Record deleted ✓" : "Request rejected; record remains saved ✓");
+                } catch (error) {
+                    flashStatus(error.message);
+                }
+            }
+
+            function renderSaved(kind) {
+                var cfg = savedConfig[kind];
+                var list = document.getElementById(cfg.listId);
+                list.replaceChildren();
+
+                if (!saved[kind].length) {
+                    var empty = document.createElement("div");
+                    empty.className = "saved-empty";
+                    empty.textContent = cfg.empty;
+                    list.appendChild(empty);
+                    return;
+                }
+
+                saved[kind].forEach(function (item, index) {
+                    var row = document.createElement("div");
+                    row.className = "saved-item" + (isActive(kind, item) ? " active" : "");
+
+                    var use = document.createElement("button");
+                    use.type = "button";
+                    use.className = "saved-use";
+                    use.title = "Use these details";
+                    var strong = document.createElement("strong");
+                    strong.textContent = cfg.title(item);
+                    use.appendChild(strong);
+                    var subText = cfg.sub(item);
+                    if (subText) {
+                        var span = document.createElement("span");
+                        span.textContent = subText;
+                        use.appendChild(span);
+                    }
+                    use.addEventListener("click", function () {
+                        if (isActive(kind, item)) {
+                            Object.keys(cfg.fields).forEach(function (field) {
+                                var input = document.getElementById(cfg.fields[field]);
+                                input.value = cfg.fields[field] === "professor" ? "Assistant Professor" : "";
+                            });
+                        } else {
+                            fillItem(kind, item);
+                        }
+                        generatePage();
+                        refreshActive();
+                        refreshInlineSaveButtons();
+                    });
+
+                    var del = document.createElement("button");
+                    del.type = "button";
+                    del.className = "saved-del";
+                    del.title = "Delete";
+                    del.setAttribute("aria-label", "Delete " + cfg.title(item));
+                    del.textContent = "×";
+                    del.addEventListener("click", async function () {
+                        if (kind === "students") {
+                            saved.students = saved.students.filter(function (entry) { return entry !== item; });
+                            persistSaved();
+                            renderSaved("students");
+                            updateSuggestions();
+                            refreshInlineSaveButtons();
+                            flashStatus("Student detail removed from this browser ✓");
+                            return;
+                        }
+                        if (!sharedReady) { flashStatus("Shared storage is still loading. Try again shortly."); return; }
+                        var choice = await openDeleteChoice(cfg.title(item));
+                        if (!choice) return;
+                        try {
+                            if (choice.action === "request") {
+                                await sharedRequest("POST", { action: "request_delete", kind: kind, id: item.id, item: item });
+                                saved[kind] = saved[kind].filter(function (entry) { return String(entry.id) !== String(item.id); });
+                                persistSaved();
+                                renderSaved(kind);
+                                updateSuggestions();
+                                await loadDeleteRequests();
+                                flashStatus("Deletion request sent. Record moved to Requested to Delete ✓");
+                                return;
+                            }
+                            await sharedRequest("DELETE", { kind: kind, id: item.id }, choice.pin);
+                            saved[kind] = saved[kind].filter(function (entry) { return entry.id !== item.id; });
+                            persistSaved(); renderSaved(kind); updateSuggestions();
+                            flashStatus("Deleted from shared details ✓");
+                        } catch (error) {
+                            flashStatus(error.message);
+                        }
+                    });
+
+                    row.appendChild(use);
+                    row.appendChild(del);
+                    list.appendChild(row);
+                });
+            }
+
+            function refreshActive() {
+                Object.keys(savedConfig).forEach(function (kind) {
+                    var rows = document.getElementById(savedConfig[kind].listId).querySelectorAll(".saved-item");
+                    rows.forEach(function (row, i) {
+                        row.classList.toggle("active", !!saved[kind][i] && isActive(kind, saved[kind][i]));
+                    });
+                });
+            }
+
+            async function saveCurrent(kind) {
+                var cfg = savedConfig[kind];
+                var item = currentItem(kind);
+                var ok = cfg.required.every(function (f) { return !!item[f]; });
+                if (!ok) { flashStatus(cfg.missing); return; }
+                if (kind === "students") {
+                    var existingStudent = saved.students.find(function (old) { return cfg.sameAs(old, item); });
+                    var localItem = Object.assign({}, item, { id: existingStudent ? existingStudent.id : "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) });
+                    saved.students = saved.students.filter(function (old) { return !cfg.sameAs(old, item); });
+                    saved.students.unshift(localItem);
+                    persistSaved();
+                    renderSaved("students");
+                    updateSuggestions();
+                    refreshInlineSaveButtons();
+                    flashStatus((existingStudent ? "Updated " : "Saved ") + cfg.title(item) + " on this browser only ✓");
+                    return;
+                }
+                if (!sharedReady) { flashStatus("Shared storage is still loading. Try again shortly."); return; }
+
+                try {
+                    await sharedRequest("POST", { kind: kind, item: item });
+                    refreshInlineSaveButtons();
+                    flashStatus("Save request submitted for admin approval ✓");
+                    await loadDeleteRequests();
+                } catch (error) {
+                    flashStatus("Could not submit save request: " + error.message);
+                }
+            }
+
+            document.querySelectorAll("[data-save]").forEach(function (btn) {
+                btn.addEventListener("click", function () { saveCurrent(btn.getAttribute("data-save")); });
+            });
+            // Show Save only beside complete details that are not already saved.
+            function refreshInlineSaveButtons() {
+                var subject = currentItem("subjects");
+                var teacher = currentItem("teachers");
+                var student = currentItem("students");
+                var states = {
+                    subjects: !!(subject.name && subject.code) && !saved.subjects.some(function (item) { return savedConfig.subjects.sameAs(item, subject); }),
+                    teachers: !!teacher.name && !saved.teachers.some(function (item) { return savedConfig.teachers.sameAs(item, teacher); }),
+                    students: !!student.name && !saved.students.some(function (item) { return savedConfig.students.sameAs(item, student); })
+                };
+                document.querySelectorAll(".inline-save-btn[data-save]").forEach(function (btn) {
+                    btn.hidden = !states[btn.getAttribute("data-save")];
+                });
+            }
+
+
+            // Typing suggestions from saved details + auto-fill of the paired values.
+            var suggestionFields = {
+                courseName: { kind: "subjects", field: "name" },
+                courseCode: { kind: "subjects", field: "code" },
+                teacherName: { kind: "teachers", field: "name" },
+                studentName: { kind: "students", field: "name" }
+            };
+
+            function updateSuggestions() {
+                Object.keys(suggestionFields).forEach(function (inputId) {
+                    var s = suggestionFields[inputId];
+                    var listId = inputId + "Suggestions";
+                    var dl = document.getElementById(listId);
+                    if (!dl) {
+                        dl = document.createElement("datalist");
+                        dl.id = listId;
+                        document.body.appendChild(dl);
+                        document.getElementById(inputId).setAttribute("list", listId);
+                    }
+                    dl.replaceChildren();
+                    var seen = {};
+                    saved[s.kind].forEach(function (item) {
+                        var v = item[s.field];
+                        if (!v || seen[v.toLowerCase()]) return;
+                        seen[v.toLowerCase()] = true;
+                        var opt = document.createElement("option");
+                        opt.value = v;
+                        dl.appendChild(opt);
+                    });
+                });
+            }
+
+            Object.keys(suggestionFields).forEach(function (inputId) {
+                var s = suggestionFields[inputId];
+                document.getElementById(inputId).addEventListener("input", function () {
+                    var value = this.value.trim();
+                    if (value) {
+                        var match = saved[s.kind].filter(function (item) { return eq(item[s.field], value); });
+                        // Only auto-fill when the match is unambiguous.
+                        if (match.length === 1) fillItem(s.kind, match[0], s.field);
+                    }
+                    refreshActive();
+                });
+            });
+
+            ["courseName", "courseCode", "teacherName", "professor", "studentName", "rollNo", "semSection", "subjectShort"].forEach(function (id) {
+                document.getElementById(id).addEventListener("input", function () {
+                    refreshActive();
+                    refreshInlineSaveButtons();
+                });
+            });
+            document.getElementById("clearBtn").addEventListener("click", refreshActive);
+
+            Object.keys(savedConfig).forEach(renderSaved);
+            updateSuggestions();
+            refreshInlineSaveButtons();
+            syncSharedSaved();
+            loadDeleteRequests();
+
+            generatePage();
+            applyFormat();
+
+        })();
+    </script>
+
+</body>
+
+</html>
